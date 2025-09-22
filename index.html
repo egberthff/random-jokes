@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Random Joke Generator 🤣</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1fa2ff 0%, #12d8fa 50%, #a6ffcb 100%);
+            min-height: 100vh;
+        }
+        .joke-card {
+            max-width: 500px;
+            margin: 6rem auto;
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            background: rgba(255,255,255,0.92);
+            animation: fadeIn 0.9s;
+        }
+        .emoji {
+            font-size: 3rem;
+            animation: bounce 1s infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0);}
+            to { transform: translateY(-10px);}
+        }
+        @keyframes fadeIn {
+            from { opacity: 0;}
+            to { opacity: 1;}
+        }
+        .joke-text {
+            min-height: 70px;
+            font-size: 1.18rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="joke-card card p-4 text-center">
+            <div class="emoji mb-2">😂</div>
+            <h2 class="mb-3">Random Joke Generator</h2>
+            <div id="joke" class="joke-text mb-3 text-dark fw-semibold">
+                Loading a hilarious joke...
+            </div>
+            <button id="newJokeBtn" class="btn btn-primary btn-lg shadow-sm">
+                Tell me another!
+            </button>
+        </div>
+    </div>
+
+    <script>
+    async function getRandomJoke() {
+        const jokeDiv = document.getElementById('joke');
+        jokeDiv.textContent = 'Fetching a joke...';
+        try {
+            const response = await fetch('https://v2.jokeapi.dev/joke/Any');
+            const data = await response.json();
+            let jokeText = '';
+            if (data.type === 'single') {
+                jokeText = data.joke;
+            } else if (data.type === 'twopart') {
+                jokeText = `<strong>${data.setup}</strong><br>${data.delivery}`;
+            } else {
+                jokeText = 'No joke found!';
+            }
+            // For HTML content (twopart can contain <br>)
+            jokeDiv.innerHTML = jokeText;
+        } catch (e) {
+            jokeDiv.textContent = 'Oops! Something went wrong. Please try again.';
+        }
+    }
+
+    document.getElementById('newJokeBtn').addEventListener('click', getRandomJoke);
+
+    // Load a joke on page load
+    getRandomJoke();
+    </script>  
+</body>
+</html>
